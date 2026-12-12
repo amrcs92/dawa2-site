@@ -13,6 +13,7 @@ SITE = "https://amrashraf.dev/dawa2-site/"
 DOWNLOAD = f"https://github.com/{REPO}/releases/latest/download/dawa2.apk"
 RELEASES = f"https://github.com/{REPO}/releases"
 CONTACT = "amrcs1992@gmail.com"
+COFFEE = "https://ko-fi.com/amrashraf92"
 
 ICONS = {
     "bell": '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M3.5 7.5A9 9 0 0 1 6 4M20.5 7.5A9 9 0 0 0 18 4"/>',
@@ -28,7 +29,18 @@ ICONS = {
     "layers": '<rect x="4" y="4" width="16" height="5" rx="2"/><rect x="4" y="11" width="16" height="5" rx="2"/><path d="M7 20h10"/>',
     "shield": '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
     "save": '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+    "heart": '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
+    "coffee": '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6.8.6 1.6 0 2.5M12 3.5c-.6.8.6 1.6 0 2.5"/>',
 }
+
+# The Support band's cup: steam, a mint cup with a heart, a saucer.
+CUP = (
+    '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path class="steam" d="M46 20c-6 7 6 11 0 18"/>'
+    '<path class="steam" d="M60 14c-6 7 6 11 0 18"/><path class="steam" d="M74 20c-6 7 6 11 0 18"/><path d="M28 46h64v22a26 26 0 0 1-26 26h-12a26 26 0 0 1-26-26z" fill="#5ec4b6"/>'
+    '<path d="M92 54h6a12 12 0 0 1 0 24h-8"/><path d="M18 104h84"/>'
+    '<path d="M60 80c-8-6-12-9-12-14a6 6 0 0 1 12-2.5 6 6 0 0 1 12 2.5c0 5-4 8-12 14z" fill="#0b4f4a" stroke="none"/></svg>'
+)
 
 
 def icon(name):
@@ -96,6 +108,12 @@ T = {
             "Medicines and history stay on your phone",
             "Backups and exports only when you make them, and only where you send them",
         ],
+        "support_tag": "Support this project",
+        "support_h": "Found Dawa2 useful?",
+        "support_p": "Dawa2 is free, with no ads and no account. If it helps you or someone you care for take their medicines on time, you can buy me a coffee. Every cup helps keep Dawa2 free and new features coming.",
+        "support_cta": "Buy me a coffee",
+        "support_note": "One time, any amount. Thank you!",
+        "support_chips": ["Free", "No ads", "No account"],
         "faq_h": "Questions",
         "faq": [
             ("Is Dawa2 free?", "Yes. No ads, no subscriptions and no in-app purchases."),
@@ -172,6 +190,12 @@ T = {
             "أدويتك وسجلك يبقيان على هاتفك",
             "النسخ الاحتياطي والتصدير فقط حين تطلبهما، وإلى حيث ترسلهما فقط",
         ],
+        "support_tag": "ادعم هذا المشروع",
+        "support_h": "وجدت دواء مفيداً؟",
+        "support_p": "دواء مجاني، بلا إعلانات وبلا حساب. إن كان يساعدك أو يساعد من تهتم بهم على أخذ أدويتهم في موعدها، يمكنك أن تشتري لي فنجان قهوة. كل فنجان يساعد على أن يبقى دواء مجانياً وعلى وصول مزايا جديدة.",
+        "support_cta": "اشترِ لي قهوة",
+        "support_note": "مرة واحدة، وبأي مبلغ. شكراً لك!",
+        "support_chips": ["مجاني", "بلا إعلانات", "بلا حساب"],
         "faq_h": "أسئلة شائعة",
         "faq": [
             ("هل «دواء» مجاني؟", "نعم. بلا إعلانات ولا اشتراكات ولا مشتريات داخل التطبيق."),
@@ -317,6 +341,7 @@ def index(lang):
     trust = "".join(f"<li>{icon('check')}{x}</li>" for x in t["trust"])
     steps = "".join(f"<li><h4>{h}</h4><p>{p}</p></li>" for h, p in t["steps"])
     checks = "".join(f"<li>{icon('check')}<span>{x}</span></li>" for x in t["checks"])
+    chips = "".join(f"<li>{icon('check')}{x}</li>" for x in t["support_chips"])
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in t["faq"])
     html = head(t, lang, prefix, t["title"]) + topbar(t, lang, prefix, "./", other) + f"""
   <main>
@@ -406,6 +431,26 @@ def index(lang):
       </div>
     </section>
 
+    <section class="block" id="support" style="padding-top: 0">
+      <div class="container">
+        <div class="support-band">
+          <div>
+            <span class="support-tag">{icon('heart')}{t['support_tag']}</span>
+            <h2>{t['support_h']}</h2>
+            <p>{t['support_p']}</p>
+            <div class="support-cta">
+              <a class="btn btn-primary btn-coffee" href="{COFFEE}" target="_blank" rel="noopener">{icon('coffee')}{t['support_cta']}</a>
+              <small>{t['support_note']}</small>
+            </div>
+          </div>
+          <div class="support-art" aria-hidden="true">
+            <div class="support-cup">{CUP}</div>
+            <ul class="support-chips">{chips}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="block" style="padding-top: 0">
       <div class="container">
         <div class="section-head"><h2>{t['faq_h']}</h2></div>
@@ -444,7 +489,7 @@ def index(lang):
           }}),
           {{ rootMargin: '0px 0px -8% 0px' }}
         );
-        document.querySelectorAll('.section-head, .feature, .gallery, .download-card, .steps li, .note, .privacy-band, .faq details').forEach((el) => {{
+        document.querySelectorAll('.section-head, .feature, .gallery, .download-card, .steps li, .note, .privacy-band, .support-band, .faq details').forEach((el) => {{
           el.style.setProperty('--d', ([...el.parentElement.children].indexOf(el) % 3) * 0.1 + 's');
           el.classList.add('reveal');
           io.observe(el);
