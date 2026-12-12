@@ -29,6 +29,7 @@ ICONS = {
     "layers": '<rect x="4" y="4" width="16" height="5" rx="2"/><rect x="4" y="11" width="16" height="5" rx="2"/><path d="M7 20h10"/>',
     "shield": '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
     "save": '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+    "chevron": '<path d="m9 5 7 7-7 7"/>',
     "heart": '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
     "coffee": '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6.8.6 1.6 0 2.5M12 3.5c-.6.8.6 1.6 0 2.5"/>',
 }
@@ -82,6 +83,8 @@ T = {
         "gallery_p": "Ten screens from a real phone, in light and dark.",
         "light": "Light",
         "dark": "Dark",
+        "shots_prev": "Previous screens",
+        "shots_next": "Next screens",
         "shots": [("today", "Today"), ("alarm", "Alarm"), ("alarm-multi", "Several at once"), ("medicines", "Medicines"), ("add", "Add medicine"), ("insights", "Insights"), ("settings", "Settings"), ("settings-speak", "Speak the title"), ("history-remove", "Remove history"), ("medicine-delete", "Delete a medicine")],
         "onboarding_h": "A guided first launch",
         "onboarding_p": "Dawa2 shows how the alarm works and what stays private, then turns on each permission in one tap. If something stays off, it says so, and you can still continue.",
@@ -164,6 +167,8 @@ T = {
         "gallery_p": "عشر شاشات من هاتف حقيقي، بالمظهر الفاتح والداكن.",
         "light": "فاتح",
         "dark": "داكن",
+        "shots_prev": "الشاشات السابقة",
+        "shots_next": "الشاشات التالية",
         "shots": [("today", "اليوم"), ("alarm", "المنبّه"), ("alarm-multi", "عدة أدوية معاً"), ("medicines", "الأدوية"), ("add", "إضافة دواء"), ("insights", "الإحصاءات"), ("settings", "الإعدادات"), ("settings-speak", "قراءة العنوان"), ("history-remove", "إزالة السجل"), ("medicine-delete", "حذف دواء")],
         "onboarding_h": "أول تشغيل بخطوات واضحة",
         "onboarding_p": "يوضح «دواء» كيف يعمل المنبّه وما يبقى خاصًا، ثم يفعّل كل إذن بلمسة واحدة. وإن بقي شيء متوقفًا يخبرك بذلك، ويمكنك المتابعة رغم ذلك.",
@@ -342,6 +347,12 @@ def index(lang):
     steps = "".join(f"<li><h4>{h}</h4><p>{p}</p></li>" for h, p in t["steps"])
     checks = "".join(f"<li>{icon('check')}<span>{x}</span></li>" for x in t["checks"])
     chips = "".join(f"<li>{icon('check')}{x}</li>" for x in t["support_chips"])
+    # A screenshot gallery with previous / next buttons (shown only with a mouse; touch swipes).
+    carousel = lambda inner: (
+        f'<div class="carousel"><button type="button" class="gallery-nav prev" aria-label="{t["shots_prev"]}" disabled>{icon("chevron")}</button>'
+        f'<div class="gallery">{inner}</div>'
+        f'<button type="button" class="gallery-nav next" aria-label="{t["shots_next"]}">{icon("chevron")}</button></div>'
+    )
     faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in t["faq"])
     html = head(t, lang, prefix, t["title"]) + topbar(t, lang, prefix, "./", other) + f"""
   <main>
@@ -378,7 +389,7 @@ def index(lang):
       <div class="container">
         <div class="section-head"><h2>{t['gallery_h']}</h2><p>{t['gallery_p']}</p></div>
         {theme_bar}
-        <div class="gallery">{shots('light')}</div>
+        {carousel(shots('light'))}
       </div>
     </section>
 
@@ -386,7 +397,7 @@ def index(lang):
       <div class="container">
         <div class="section-head"><h2>{t['onboarding_h']}</h2><p>{t['onboarding_p']}</p></div>
         {theme_bar}
-        <div class="gallery">{shots('light', t['onboarding'])}</div>
+        {carousel(shots('light', t['onboarding']))}
       </div>
     </section>
 
@@ -478,6 +489,56 @@ def index(lang):
     );
     if (isDark()) showShots('dark');
     document.addEventListener('themechange', (e) => showShots(e.detail));
+    // Gallery buttons: glide about a page of screens per click, slowly, and land on a screen's edge.
+    // Distances are counted from the gallery's start (its right edge in Arabic, where scrollLeft is negative).
+    document.querySelectorAll('.carousel').forEach((wrap) => {{
+      const g = wrap.querySelector('.gallery');
+      const [prev, next] = wrap.querySelectorAll('.gallery-nav');
+      const rtl = getComputedStyle(g).direction === 'rtl';
+      const pad = parseFloat(getComputedStyle(g).paddingInlineStart);
+      const max = () => g.scrollWidth - g.clientWidth;
+      const at = () => Math.abs(g.scrollLeft);
+      const update = () => {{
+        prev.disabled = at() < 2;
+        next.disabled = at() > max() - 2;
+      }};
+      // Where each screen lines up with the gallery's start, plus both ends.
+      const stops = () => {{
+        const r = g.getBoundingClientRect();
+        const edges = [...g.children].map((f) => {{
+          const fr = f.getBoundingClientRect();
+          return at() + (rtl ? r.right - fr.right : fr.left - r.left) - pad;
+        }});
+        return [0, max(), ...edges].map((x) => Math.round(Math.min(max(), Math.max(0, x))));
+      }};
+      let run = 0;
+      const glide = (dir) => {{
+        const from = at();
+        const want = from + dir * g.clientWidth * 0.75;
+        const ahead = stops().filter((x) => (x - from) * dir > 1);
+        if (!ahead.length) return;
+        const to = ahead.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
+        const id = ++run;
+        const ms = calm ? 0 : 900;
+        const start = performance.now();
+        const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+        g.style.scrollSnapType = 'none'; // snapping would fight the glide
+        const frame = (now) => {{
+          if (id !== run) return;
+          const p = ms ? Math.min(1, (now - start) / ms) : 1;
+          const x = from + (to - from) * ease(p);
+          g.scrollLeft = rtl ? -x : x;
+          if (p < 1) requestAnimationFrame(frame);
+          else g.style.scrollSnapType = '';
+        }};
+        requestAnimationFrame(frame);
+      }};
+      prev.addEventListener('click', () => glide(-1));
+      next.addEventListener('click', () => glide(1));
+      g.addEventListener('scroll', update, {{ passive: true }});
+      addEventListener('resize', update);
+      update();
+    }});
     // Gentle motion: sections rise into view and the hero phones lean toward the pointer. Off for reduced motion.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {{
       if ('IntersectionObserver' in window) {{
