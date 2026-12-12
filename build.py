@@ -8,6 +8,7 @@ import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = "amrcs92/dawa2-site"
+# The live address. Canonical links, og tags and the sitemap point here.
 SITE = "https://amrashraf.dev/dawa2-site/"
 DOWNLOAD = f"https://github.com/{REPO}/releases/latest/download/dawa2.apk"
 RELEASES = f"https://github.com/{REPO}/releases"
@@ -193,7 +194,8 @@ T = {
 }
 
 
-def head(t, lang, prefix, title):
+def head(t, lang, prefix, title, page=""):
+    url = SITE + ("ar/" if lang == "ar" else "") + page
     return f"""<!doctype html>
 <html lang="{lang}" dir="{t['dir']}">
 <head>
@@ -204,7 +206,12 @@ def head(t, lang, prefix, title):
   <meta name="theme-color" content="#0F766E">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{t['desc']}">
+  <meta property="og:url" content="{url}">
   <meta property="og:image" content="{SITE}assets/icon.png">
+  <link rel="canonical" href="{url}">
+  <link rel="alternate" hreflang="en" href="{SITE}{page}">
+  <link rel="alternate" hreflang="ar" href="{SITE}ar/{page}">
+  <link rel="alternate" hreflang="x-default" href="{SITE}{page}">
   <link rel="icon" href="{prefix}assets/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -504,7 +511,7 @@ def privacy(lang):
     other = "../privacy.html" if lang == "ar" else "ar/privacy.html"
     body = open(os.path.join(ROOT, "content", f"privacy.{lang}.html"), encoding="utf-8").read()
     html = (
-        head(t, lang, prefix, t["policy_title"])
+        head(t, lang, prefix, t["policy_title"], "privacy.html")
         + topbar(t, lang, prefix, "./", other, anchors=False)
         + f'  <main class="policy">\n{body}\n  </main>\n'
         + footer(t, lang, prefix, "./", "privacy.html")
