@@ -8,7 +8,7 @@ import os
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = "amrcs92/dawa2-site"
-SITE = "https://amrcs92.github.io/dawa2-site/"
+SITE = "https://amrashraf.dev/dawa2-site/"
 DOWNLOAD = f"https://github.com/{REPO}/releases/latest/download/dawa2.apk"
 RELEASES = f"https://github.com/{REPO}/releases"
 CONTACT = "amrcs1992@gmail.com"
